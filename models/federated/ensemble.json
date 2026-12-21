@@ -1,0 +1,20 @@
+{
+  "method": "weighted soft voting",
+  "members": [
+    {
+      "model": "client_1_model.cbm",
+      "samples": 1000051,
+      "weight": 0.5667430597350724
+    },
+    {
+      "model": "client_2_model.cbm",
+      "samples": 411066,
+      "weight": 0.232956921790046
+    },
+    {
+      "model": "client_3_model.cbm",
+      "samples": 353441,
+      "weight": 0.20030001847488152
+    }
+  ]
+}

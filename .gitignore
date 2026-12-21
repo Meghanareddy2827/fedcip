@@ -29,4 +29,6 @@ results/
 
 # OS
 .DS_Store
-Thumbs.db
+Thumbs.dbcatboost_info/
+project_snapshot.txt
+__pycache__/
