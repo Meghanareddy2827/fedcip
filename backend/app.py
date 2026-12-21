@@ -4,7 +4,7 @@ import os
 import numpy as np
 import pandas as pd
 from catboost import CatBoostClassifier, Pool
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, send_from_directory
 
 app = Flask(__name__)
 
@@ -66,6 +66,12 @@ def predict_row(row):
         "explained_by_client": owner + 1,
         "explanation": explanation,
     }
+
+
+@app.route("/")
+def home():
+    folder = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dashboard")
+    return send_from_directory(folder, "index.html")
 
 
 @app.route("/health")

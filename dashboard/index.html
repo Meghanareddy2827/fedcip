@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Explainable Federated Cyberattack Classification</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Segoe UI, Arial, sans-serif; background: #f3f5f9; color: #1d2433; }
+  header { background: #16213e; color: #fff; padding: 18px 28px; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 4px 0 0; font-size: 13px; color: #b8c2dd; }
+  main { max-width: 1100px; margin: 0 auto; padding: 22px; display: grid; gap: 18px; }
+  .card { background: #fff; border-radius: 10px; padding: 18px 20px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  h2 { margin: 0 0 12px; font-size: 16px; }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  input[type=number] { width: 110px; padding: 8px; border: 1px solid #c5cbd8; border-radius: 6px; font-size: 14px; }
+  button { padding: 9px 16px; border: 0; border-radius: 6px; background: #2f5bea; color: #fff; font-size: 14px; cursor: pointer; }
+  button.alt { background: #5b667d; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .hint { font-size: 12px; color: #667085; margin-top: 8px; }
+  .banner { border-radius: 10px; padding: 16px 20px; color: #fff; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .banner.ok { background: #1f9d55; }
+  .banner.bad { background: #d6342c; }
+  .banner .big { font-size: 26px; font-weight: 700; }
+  .banner .small { font-size: 13px; opacity: .95; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .vote { border: 1px solid #dde2ee; border-radius: 8px; padding: 10px 12px; }
+  .vote b { display: block; font-size: 12px; color: #667085; font-weight: 600; }
+  .vote span { font-size: 15px; font-weight: 600; }
+  .row { display: grid; grid-template-columns: 210px 1fr 80px; gap: 8px; align-items: center; margin: 5px 0; font-size: 13px; }
+  .track { position: relative; height: 16px; background: #eef1f7; border-radius: 3px; }
+  .axis { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: #8b95aa; }
+  .bar { position: absolute; top: 2px; bottom: 2px; border-radius: 2px; }
+  .pos { background: #d62728; } .neg { background: #1f77b4; }
+  .t3 .row { grid-template-columns: 170px 1fr 60px; }
+  .t3 .track .bar { left: 0; background: #2f5bea; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #e6e9f2; }
+  th { background: #f3f5f9; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .kpis { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+  .kpi { background: #f3f5f9; border-radius: 8px; padding: 10px 16px; }
+  .kpi b { display: block; font-size: 22px; }
+  .kpi span { font-size: 12px; color: #667085; }
+  .note { font-size: 12px; color: #667085; margin-top: 10px; line-height: 1.5; }
+  .err { color: #b42318; font-size: 14px; }
+  .hidden { display: none; }
+  @media (max-width: 700px) { .grid3 { grid-template-columns: 1fr; } .row { grid-template-columns: 120px 1fr 60px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>An Explainable Federated Learning System for Privacy-Preserving Cyberattack Classification</h1>
+  <p>Three enterprise clients keep their network data local and share only trained models.</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1. Classify a network traffic record</h2>
+    <div class="controls">
+      <label>Record number (0 to 1999):</label>
+      <input type="number" id="idx" value="0" min="0" max="1999">
+      <button id="go">Classify</button>
+      <button id="rand" class="alt">Random record</button>
+    </div>
+    <div class="hint">Demo records come from the held-out test data, so the real answer is shown to compare.</div>
+    <div id="error" class="err"></div>
+  </section>
+
+  <section id="result" class="hidden" style="display:grid; gap:18px;">
+    <div id="banner" class="banner">
+      <div><div class="big" id="verdict"></div><div class="small" id="sub"></div></div>
+      <div class="small" id="truth"></div>
+    </div>
+
+    <div class="card">
+      <h2>What each client said</h2>
+      <div class="grid3" id="votes"></div>
+      <div class="note">The final answer combines the three client models. Each client has more say for the attack types it saw more often.</div>
+    </div>
+
+    <div class="card">
+      <h2>Top 3 possible answers (combined score)</h2>
+      <div class="t3" id="top3"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. Why did the system decide this? (SHAP explanation)</h2>
+      <div id="shap"></div>
+      <div class="note" id="shapnote"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3. System performance (held-out test data)</h2>
+    <div class="kpis" id="kpis"></div>
+    <table id="report"></table>
+    <div class="note">High accuracy comes mostly from common traffic. Macro F1 treats every attack type equally and is lower because some rare attacks cause false alarms. Types with very few test records (Heartbleed 1, SQL Injection 3, Infiltration 6) give unstable scores.</div>
+  </section>
+
+  <section class="card">
+    <h2>4. Client trust scores (Trust Engine)</h2>
+    <table id="trust"></table>
+    <div class="note">Trust = average detection rate of a client's model on the attack types it was trained on, measured on validation data. A client below 0.5 would be ignored.</div>
+  </section>
+
+  <section class="card">
+    <h2>Privacy</h2>
+    <div class="note" style="margin-top:0">Raw network traffic stays at each client. Only trained models are sent to the server.</div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const pct = v => (v * 100).toFixed(1) + "%";
+
+async function classify(i) {
+  $("error").textContent = "";
+  $("go").disabled = $("rand").disabled = true;
+  try {
+    const res = await fetch("/predict_sample?index=" + i);
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || "Request failed");
+    show(d);
+  } catch (e) {
+    $("error").textContent = "Could not classify: " + e.message;
+  }
+  $("go").disabled = $("rand").disabled = false;
+}
+
+function show(d) {
+  $("result").classList.remove("hidden");
+  const b = $("banner");
+  b.className = "banner " + (d.is_attack ? "bad" : "ok");
+  $("verdict").textContent = d.is_attack ? "ATTACK: " + d.prediction : "NORMAL TRAFFIC";
+  $("sub").textContent = "Combined score: " + pct(d.confidence);
+  $("truth").textContent = "Real label: " + d.true_label + (d.correct ? "  (correct)" : "  (wrong)");
+
+  const votes = $("votes"); votes.replaceChildren();
+  d.client_votes.forEach(v => {
+    const box = make("div", "vote");
+    box.append(make("b", "", "Client " + v.client), make("span", "", v.says));
+    votes.append(box);
+  });
+
+  const t3 = $("top3"); t3.replaceChildren();
+  d.top3.forEach(t => {
+    const row = make("div", "row");
+    const track = make("div", "track"); const bar = make("div", "bar");
+    bar.style.width = Math.max(t.score * 100, 0.5) + "%"; track.append(bar);
+    row.append(make("div", "", t.class), track, make("div", "", pct(t.score)));
+    t3.append(row);
+  });
+
+  const shap = $("shap"); shap.replaceChildren();
+  const max = Math.max(...d.explanation.map(x => Math.abs(x.shap)), 1e-9);
+  d.explanation.forEach(x => {
+    const row = make("div", "row");
+    const track = make("div", "track"); track.append(make("div", "axis"));
+    const bar = make("div", "bar " + (x.shap >= 0 ? "pos" : "neg"));
+    const w = Math.abs(x.shap) / max * 50;
+    bar.style.width = w + "%";
+    bar.style.left = x.shap >= 0 ? "50%" : (50 - w) + "%";
+    track.append(bar);
+    row.append(make("div", "", x.feature + " = " + Number(x.value).toLocaleString()), track,
+               make("div", "", (x.shap >= 0 ? "+" : "") + x.shap.toFixed(3)));
+    shap.append(row);
+  });
+  $("shapnote").textContent = "Red bars push towards the predicted type; blue bars push away. " +
+    "The explanation is computed from Client " + d.explained_by_client + "'s model (the client with the most say for this type), not from the whole combined system.";
+}
+
+function table(el, head, rows) {
+  el.replaceChildren();
+  const tr = make("tr"); head.forEach(h => tr.append(make("th", "", h))); el.append(tr);
+  rows.forEach(r => { const row = make("tr"); r.forEach((c, k) => row.append(make("td", k ? "num" : "", c))); el.append(row); });
+}
+
+async function loadMetrics() {
+  try {
+    const text = (await (await fetch("/metrics")).json()).test_report;
+    const rows = [];
+    let acc = null;
+    text.split("\n").forEach(line => {
+      const a = line.match(/^\s*accuracy\s+(\d\.\d+)\s+(\d+)\s*$/);
+      if (a) { acc = parseFloat(a[1]); return; }
+      const m = line.match(/^\s*(\S.*?)\s+(\d\.\d+)\s+(\d\.\d+)\s+(\d\.\d+)\s+(\d+)\s*$/);
+      if (m) rows.push([m[1], m[2], m[3], m[4], m[5]]);
+    });
+    const macro = rows.find(r => r[0] === "macro avg"), weighted = rows.find(r => r[0] === "weighted avg");
+    const k = $("kpis"); k.replaceChildren();
+    [["Accuracy", acc !== null ? pct(acc) : "n/a"],
+     ["Macro F1", macro ? pct(parseFloat(macro[3])) : "n/a"],
+     ["Weighted F1", weighted ? pct(parseFloat(weighted[3])) : "n/a"]].forEach(([n, v]) => {
+      const box = make("div", "kpi"); box.append(make("b", "", v), make("span", "", n)); k.append(box);
+    });
+    table($("report"), ["Class", "Precision", "Recall", "F1-score", "Records"], rows);
+  } catch (e) { $("kpis").textContent = "Could not load test results."; }
+}
+
+async function loadTrust() {
+  try {
+    const d = await (await fetch("/info")).json();
+    table($("trust"), ["Client", "Trust score", "Used in final answer"],
+      d.trust_scores.map(t => ["Client " + t.Client, Number(t.Trust).toFixed(4), t.Used ? "Yes" : "No"]));
+  } catch (e) { $("trust").textContent = "Could not load trust scores."; }
+}
+
+$("go").onclick = () => classify(parseInt($("idx").value || "0", 10));
+$("rand").onclick = () => { const i = Math.floor(Math.random() * 2000); $("idx").value = i; classify(i); };
+loadMetrics(); loadTrust();
+</script>
+</body>
+</html>
