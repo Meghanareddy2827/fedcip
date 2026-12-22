@@ -1,0 +1,7 @@
+Case,Client,Trust,Used
+Normal,1,0.9102,True
+Normal,2,0.9421,True
+Normal,3,0.8718,True
+Client 2 is bad,1,0.9102,True
+Client 2 is bad,2,0.0025,False
+Client 2 is bad,3,0.8718,True

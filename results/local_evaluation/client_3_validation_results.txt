@@ -1,0 +1,50 @@
+======================================================================
+CLIENT_3 VALIDATION RESULTS
+======================================================================
+
+Validation samples: 378120
+Accuracy: 0.969005
+Macro F1: 0.629352
+Weighted F1: 0.978255
+
+Classification Report:
+                            precision    recall  f1-score   support
+
+                    BENIGN       1.00      0.96      0.98    314259
+                       Bot       0.04      1.00      0.08       292
+                      DDoS       0.99      1.00      0.99     19202
+             DoS GoldenEye       0.60      1.00      0.75      1543
+                  DoS Hulk       0.97      1.00      0.98     25927
+          DoS Slowhttptest       0.79      0.99      0.88       784
+             DoS slowloris       0.94      0.98      0.96       808
+               FTP-Patator       0.99      0.99      0.99       889
+                Heartbleed       0.08      1.00      0.15         2
+              Infiltration       0.00      0.00      0.00         5
+                  PortScan       0.90      1.00      0.95     13604
+               SSH-Patator       0.74      0.99      0.85       483
+  Web Attack - Brute Force       0.42      0.74      0.53       221
+Web Attack - Sql Injection       0.00      0.00      0.00         3
+          Web Attack - XSS       0.25      0.56      0.35        98
+
+                  accuracy                           0.97    378120
+                 macro avg       0.58      0.81      0.63    378120
+              weighted avg       0.99      0.97      0.98    378120
+
+
+Confusion Matrix:
+                            BENIGN   Bot   DDoS  DoS GoldenEye  DoS Hulk  DoS Slowhttptest  DoS slowloris  FTP-Patator  Heartbleed  Infiltration  PortScan  SSH-Patator  Web Attack - Brute Force  Web Attack - Sql Injection  Web Attack - XSS
+BENIGN                      302860  7120    232            967       834               193             44            7          22             0      1522          165                       139                          52               102
+Bot                              0   292      0              0         0                 0              0            0           0             0         0            0                         0                           0                 0
+DDoS                            20     1  19180              1         0                 0              0            0           0             0         0            0                         0                           0                 0
+DoS GoldenEye                    0     0      0           1540         2                 1              0            0           0             0         0            0                         0                           0                 0
+DoS Hulk                        30     0      1             53     25801                 0              1            0           0             0         0            0                        38                           3                 0
+DoS Slowhttptest                 1     0      2              0         1               775              4            0           0             0         0            0                         1                           0                 0
+DoS slowloris                    3     0      0              2         1                11            789            0           0             0         0            0                         2                           0                 0
+FTP-Patator                      1     0      0              0         0                 0              0          883           0             0         0            0                         4                           0                 1
+Heartbleed                       0     0      0              0         0                 0              0            0           2             0         0            0                         0                           0                 0
+Infiltration                     5     0      0              0         0                 0              0            0           0             0         0            0                         0                           0                 0
+PortScan                         0     0      8              0         6                 0              5            0           0             0     13580            1                         2                           1                 1
+SSH-Patator                      0     0      0              0         1                 0              0            2           0             0         0          480                         0                           0                 0
+Web Attack - Brute Force         0     0      0              0         0                 0              0            0           0             0         0            0                       163                           1                57
+Web Attack - Sql Injection       0     0      0              1         0                 0              0            0           0             0         0            0                         2                           0                 0
+Web Attack - XSS                 0     0      0              0         2                 0              0            0           0             0         0            0                        41                           0                55

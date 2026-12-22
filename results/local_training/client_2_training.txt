@@ -1,0 +1,41 @@
+Client: client_2
+Training samples: 411066
+Features: 78
+Classes: 14
+
+Class distribution:
+Label
+BENIGN                        366634
+Bot                              136
+DDoS                            8961
+DoS GoldenEye                   1440
+DoS Hulk                       24198
+DoS Slowhttptest                 732
+DoS slowloris                    753
+FTP-Patator                      415
+Infiltration                      25
+PortScan                        6348
+SSH-Patator                      225
+Web Attack - Brute Force         823
+Web Attack - Sql Injection        12
+Web Attack - XSS                 364
+
+Class weights:
+BENIGN: 0.080085
+Bot: 215.896008
+DDoS: 3.276627
+DoS GoldenEye: 20.390179
+DoS Hulk: 1.213400
+DoS Slowhttptest: 40.111827
+DoS slowloris: 38.993170
+FTP-Patator: 70.751463
+Infiltration: 1174.474286
+PortScan: 4.625371
+SSH-Patator: 130.497143
+Web Attack - Brute Force: 35.676619
+Web Attack - Sql Injection: 2446.821429
+Web Attack - XSS: 80.664443
+
+
+Iterations:
+150
